@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#080808"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="TuneForge"/>
+<meta name="description" content="Professional real-time guitar tuner"/>
+<link rel="apple-touch-icon" href="assets/l.jpg"/>
+<title>TuneForge — Guitar Tuner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════ */
+:root {
+  --bg:          #080808;
+  --bg-2:        #0f0f0f;
+  --bg-3:        #161616;
+  --bg-4:        #1e1e1e;
+  --card:        rgba(255,255,255,0.035);
+  --card-hov:    rgba(255,255,255,0.065);
+  --border:      rgba(255,255,255,0.07);
+  --border-mid:  rgba(255,255,255,0.12);
+  --border-hi:   rgba(255,255,255,0.22);
+
+  --cream:       #f2ead9;
+  --cream-60:    rgba(242,234,217,0.6);
+  --cream-30:    rgba(242,234,217,0.3);
+  --cream-12:    rgba(242,234,217,0.12);
+
+  --gold:        #c8a55e;
+  --gold-lt:     #dfc080;
+  --gold-40:     rgba(200,165,94,0.4);
+  --gold-15:     rgba(200,165,94,0.15);
+  --gold-08:     rgba(200,165,94,0.08);
+
+  --green:       #52b06a;
+  --green-40:    rgba(82,176,106,0.4);
+  --green-15:    rgba(82,176,106,0.15);
+
+  --amber:       #c97c38;
+  --red:         #bf5a48;
+
+  --txt:         #f2ead9;
+  --txt-60:      rgba(242,234,217,0.6);
+  --txt-35:      rgba(242,234,217,0.35);
+  --txt-18:      rgba(242,234,217,0.18);
+
+  --r-xs:  6px;
+  --r-sm:  10px;
+  --r-md:  16px;
+  --r-lg:  24px;
+  --r-xl:  36px;
+  --r-pill:999px;
+
+  --font-d: 'Cormorant Garamond', Georgia, serif;
+  --font-b: 'DM Sans', system-ui, sans-serif;
+  --font-m: 'JetBrains Mono', monospace;
+
+  --safe-t: env(safe-area-inset-top,    0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left,   0px);
+  --safe-r: env(safe-area-inset-right,  0px);
+}
+
+/* ══════════════════════════════════════════
+   RESET
+══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html, body {
+  height:100%; width:100%; overflow:hidden;
+  background:var(--bg); color:var(--txt);
+  font-family:var(--font-b);
+  -webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overscroll-behavior:none;
+  touch-action:manipulation;
+}
+button { background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; }
+
+/* ══════════════════════════════════════════
+   AMBIENT LAYER
+══════════════════════════════════════════ */
+#amb {
+  position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+}
+.orb {
+  position:absolute; border-radius:50%; filter:blur(100px); pointer-events:none;
+}
+.orb-1 {
+  width:500px; height:500px; top:-160px; left:-160px;
+  background:radial-gradient(circle,#c8a55e,transparent 70%);
+  opacity:0.055; animation:orb1 14s ease-in-out infinite;
+}
+.orb-2 {
+  width:400px; height:400px; bottom:-120px; right:-120px;
+  background:radial-gradient(circle,#52b06a,transparent 70%);
+  opacity:0.04; animation:orb2 18s ease-in-out infinite;
+}
+.orb-3 {
+  width:280px; height:280px; top:40%; left:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,#f2ead9,transparent 70%);
+  opacity:0.025; animation:orb3 22s ease-in-out infinite;
+}
+@keyframes orb1 {
+  0%,100%{transform:translate(0,0)scale(1);}
+  40%{transform:translate(40px,-30px)scale(1.08);}
+  70%{transform:translate(-20px,40px)scale(0.94);}
+}
+@keyframes orb2 {
+  0%,100%{transform:translate(0,0)scale(1);}
+  35%{transform:translate(-30px,25px)scale(1.1);}
+  65%{transform:translate(25px,-35px)scale(0.92);}
+}
+@keyframes orb3 {
+  0%,100%{transform:translate(-50%,-50%)scale(1);}
+  50%{transform:translate(-50%,-50%)scale(1.2);}
+}
+#amb.react .orb-3 { animation:orbReact 0.4s ease-out forwards; }
+@keyframes orbReact {
+  0%{opacity:0.025;filter:blur(100px);}
+  40%{opacity:0.09;filter:blur(60px);}
+  100%{opacity:0.025;filter:blur(100px);}
+}
+/* Grain */
+#grain {
+  position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0.022;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+
+/* ══════════════════════════════════════════
+   SPLASH
+══════════════════════════════════════════ */
+#splash {
+  position:fixed; inset:0; z-index:1000;
+  background:#040404;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:22px;
+  transition:opacity 0.9s ease, transform 0.9s ease;
+}
+#splash.away { opacity:0; transform:scale(1.06); pointer-events:none; }
+
+.sp-logo {
+  width:88px; height:88px; border-radius:22px; overflow:hidden;
+  box-shadow:0 0 0 1px rgba(200,165,94,0.25), 0 0 50px rgba(200,165,94,0.25);
+  animation:spIn 1.1s cubic-bezier(0.16,1,0.3,1) both;
+}
+.sp-logo img { width:100%; height:100%; object-fit:cover; display:block; }
+.sp-logo-fallback {
+  width:100%; height:100%; background:var(--bg-4);
+  display:flex; align-items:center; justify-content:center;
+  font-size:2.2rem;
+}
+.sp-title {
+  font-family:var(--font-d); font-size:2.8rem; font-weight:300;
+  letter-spacing:0.14em; color:var(--cream);
+  animation:spUp 1s 0.18s cubic-bezier(0.16,1,0.3,1) both;
+}
+.sp-tag {
+  font-size:0.65rem; font-weight:500; letter-spacing:0.4em;
+  text-transform:uppercase; color:var(--gold);
+  animation:spUp 1s 0.32s cubic-bezier(0.16,1,0.3,1) both;
+}
+.sp-dots {
+  display:flex; gap:7px;
+  animation:spUp 1s 0.48s cubic-bezier(0.16,1,0.3,1) both;
+}
+.sp-dot {
+  width:5px; height:5px; border-radius:50%;
+  background:var(--gold-40); animation:dotPulse 1.4s ease-in-out infinite;
+}
+.sp-dot:nth-child(2){animation-delay:.18s;}
+.sp-dot:nth-child(3){animation-delay:.36s;}
+
+@keyframes spIn  { from{opacity:0;transform:scale(0.65) translateY(24px);}  to{opacity:1;transform:scale(1) translateY(0);} }
+@keyframes spUp  { from{opacity:0;transform:translateY(18px);}  to{opacity:1;transform:translateY(0);} }
+@keyframes dotPulse {
+  0%,80%,100%{opacity:0.3;transform:scale(0.75);}
+  40%{opacity:1;transform:scale(1.25);}
+}
+
+/* ══════════════════════════════════════════
+   MICROPHONE PERMISSION SCREEN
+══════════════════════════════════════════ */
+#permScreen {
+  position:fixed; inset:0; z-index:800;
+  display:flex; flex-direction:column;
+  background:var(--bg);
+  opacity:0; pointer-events:none;
+  transition:opacity 0.5s ease;
+  overflow:hidden;
+}
+#permScreen.show { opacity:1; pointer-events:all; }
+
+/* Animated background for perm screen */
+.perm-bg {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+}
+.perm-ring {
+  position:absolute; border-radius:50%; border:1px solid;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  animation:ringPulse 3s ease-in-out infinite;
+}
+.perm-ring-1 { width:200px; height:200px; border-color:rgba(200,165,94,0.15); animation-delay:0s; }
+.perm-ring-2 { width:310px; height:310px; border-color:rgba(200,165,94,0.09); animation-delay:0.5s; }
+.perm-ring-3 { width:430px; height:430px; border-color:rgba(200,165,94,0.05); animation-delay:1s; }
+.perm-ring-4 { width:560px; height:560px; border-color:rgba(200,165,94,0.03); animation-delay:1.5s; }
+@keyframes ringPulse {
+  0%,100%{transform:translate(-50%,-50%) scale(1); opacity:1;}
+  50%{transform:translate(-50%,-50%) scale(1.04); opacity:0.5;}
+}
+
+/* Perm content */
+.perm-content {
+  position:relative; z-index:1;
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:40px 32px;
+  padding-top:calc(40px + var(--safe-t));
+  padding-bottom:calc(40px + var(--safe-b));
+  text-align:center;
+}
+
+/* Mic orb — the centerpiece */
+.perm-mic-orb {
+  position:relative; width:120px; height:120px;
+  margin-bottom:36px;
+}
+.perm-mic-orb-ring {
+  position:absolute; inset:-16px; border-radius:50%;
+  border:1.5px solid var(--gold-40);
+  animation:orbRingSpin 4s linear infinite;
+}
+.perm-mic-orb-ring::after {
+  content:''; position:absolute; top:-3px; left:50%; margin-left:-3px;
+  width:6px; height:6px; border-radius:50%; background:var(--gold);
+}
+@keyframes orbRingSpin { to{transform:rotate(360deg);} }
+.perm-mic-circle {
+  width:100%; height:100%; border-radius:50%;
+  background:linear-gradient(145deg, var(--bg-4) 0%, var(--bg-3) 100%);
+  border:1.5px solid var(--border-mid);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 1px rgba(200,165,94,0.1), 0 20px 60px rgba(0,0,0,0.6);
+  position:relative; overflow:hidden;
+}
+.perm-mic-circle::before {
+  content:''; position:absolute;
+  width:80px; height:80px; border-radius:50%; top:-20px; left:-20px;
+  background:radial-gradient(circle,rgba(200,165,94,0.12),transparent);
+}
+.perm-mic-circle svg { width:46px; height:46px; color:var(--gold); position:relative; z-index:1; }
+
+/* Waveform bars under mic */
+.perm-wave {
+  display:flex; align-items:center; gap:3px; margin-bottom:36px;
+  height:28px;
+}
+.perm-wave-bar {
+  width:3px; border-radius:3px;
+  background:var(--gold-40);
+  animation:waveBar 1.2s ease-in-out infinite;
+}
+.perm-wave-bar:nth-child(1){height:8px; animation-delay:0s;}
+.perm-wave-bar:nth-child(2){height:14px; animation-delay:.1s;}
+.perm-wave-bar:nth-child(3){height:20px; animation-delay:.2s;}
+.perm-wave-bar:nth-child(4){height:24px; animation-delay:.3s;}
+.perm-wave-bar:nth-child(5){height:28px; animation-delay:.4s;}
+.perm-wave-bar:nth-child(6){height:24px; animation-delay:.5s;}
+.perm-wave-bar:nth-child(7){height:20px; animation-delay:.6s;}
+.perm-wave-bar:nth-child(8){height:14px; animation-delay:.7s;}
+.perm-wave-bar:nth-child(9){height:8px; animation-delay:.8s;}
+@keyframes waveBar {
+  0%,100%{transform:scaleY(0.4); opacity:0.3;}
+  50%{transform:scaleY(1); opacity:1;}
+}
+
+.perm-headline {
+  font-family:var(--font-d); font-size:2.2rem; font-weight:300;
+  color:var(--cream); line-height:1.15; margin-bottom:14px;
+  letter-spacing:0.02em;
+}
+.perm-headline em { font-style:italic; color:var(--gold); }
+
+.perm-body {
+  font-size:0.82rem; color:var(--txt-60); line-height:1.7;
+  max-width:300px; margin-bottom:36px;
+}
+
+/* Steps list */
+.perm-steps {
+  display:flex; flex-direction:column; gap:12px;
+  width:100%; max-width:320px; margin-bottom:36px;
+  text-align:left;
+}
+.perm-step {
+  display:flex; align-items:flex-start; gap:12px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--r-md); padding:12px 14px;
+}
+.perm-step-num {
+  width:22px; height:22px; border-radius:50%; flex-shrink:0;
+  background:var(--gold-15); border:1px solid var(--gold-40);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-m); font-size:0.6rem; color:var(--gold);
+  font-weight:500; margin-top:1px;
+}
+.perm-step-text {
+  font-size:0.75rem; color:var(--txt-60); line-height:1.5;
+}
+.perm-step-text strong { color:var(--cream); font-weight:500; display:block; margin-bottom:2px; }
+
+/* CTA Button — the hero element */
+.perm-cta {
+  position:relative; overflow:hidden;
+  width:100%; max-width:320px;
+  background:var(--gold); color:#14100A;
+  border:none; border-radius:var(--r-xl);
+  padding:18px 32px;
+  font-size:0.95rem; font-weight:600; letter-spacing:0.06em;
+  cursor:pointer;
+  box-shadow:0 0 0 1px rgba(200,165,94,0.3), 0 12px 40px rgba(200,165,94,0.25);
+  transition:all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  display:flex; align-items:center; justify-content:center; gap:10px;
+}
+.perm-cta::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.15) 0%,transparent 60%);
+  pointer-events:none;
+}
+.perm-cta:active { transform:scale(0.97); box-shadow:0 0 0 1px rgba(200,165,94,0.2), 0 6px 20px rgba(200,165,94,0.15); }
+.perm-cta svg { width:18px; height:18px; flex-shrink:0; }
+.perm-cta-shine {
+  position:absolute; top:0; left:-100%; width:60%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);
+  animation:ctaShine 3s ease-in-out infinite 1.5s;
+}
+@keyframes ctaShine { 0%{left:-100%;} 100%{left:200%;} }
+
+.perm-skip {
+  margin-top:16px; font-size:0.7rem; color:var(--txt-35);
+  letter-spacing:0.08em; cursor:pointer; padding:8px;
+  transition:color 0.2s;
+}
+.perm-skip:active { color:var(--txt-60); }
+
+/* Error state */
+.perm-error {
+  display:none; background:rgba(191,90,72,0.12); border:1px solid rgba(191,90,72,0.3);
+  border-radius:var(--r-md); padding:14px 16px;
+  width:100%; max-width:320px; margin-top:-20px; margin-bottom:16px;
+}
+.perm-error.show { display:block; }
+.perm-error-title {
+  font-size:0.78rem; color:#e07060; font-weight:600; margin-bottom:4px;
+}
+.perm-error-body { font-size:0.7rem; color:var(--txt-60); line-height:1.5; }
+.perm-error-steps { margin-top:8px; padding-left:14px; }
+.perm-error-steps li { font-size:0.68rem; color:var(--txt-60); line-height:1.6; }
+
+/* Denied state redesign */
+.perm-denied-wrap {
+  display:none; flex-direction:column; align-items:center; gap:12px;
+  width:100%; max-width:320px; text-align:center;
+}
+.perm-denied-wrap.show { display:flex; }
+.perm-denied-icon { font-size:2.8rem; margin-bottom:4px; }
+.perm-denied-title { font-family:var(--font-d); font-size:1.6rem; color:var(--cream); }
+.perm-denied-body { font-size:0.75rem; color:var(--txt-60); line-height:1.6; max-width:260px; }
+.perm-denied-steps {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--r-md); padding:16px; width:100%; text-align:left;
+}
+.perm-denied-steps-title {
+  font-size:0.62rem; letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:10px;
+}
+.perm-denied-step {
+  display:flex; gap:8px; padding:6px 0;
+  border-bottom:1px solid var(--border); font-size:0.72rem; color:var(--txt-60);
+}
+.perm-denied-step:last-child { border-bottom:none; }
+.perm-denied-step span:first-child { color:var(--gold); font-weight:600; flex-shrink:0; }
+.perm-denied-reload {
+  background:var(--bg-4); border:1px solid var(--border-mid);
+  border-radius:var(--r-xl); padding:14px 28px;
+  font-size:0.82rem; color:var(--cream); font-weight:500;
+  cursor:pointer; width:100%; transition:all 0.2s ease;
+  letter-spacing:0.04em;
+}
+.perm-denied-reload:active { transform:scale(0.97); background:var(--card-hov); }
+
+/* ══════════════════════════════════════════
+   APP SHELL
+══════════════════════════════════════════ */
+#app {
+  position:fixed; inset:0; z-index:2;
+  display:flex; flex-direction:column;
+  padding-top:var(--safe-t); padding-bottom:var(--safe-b);
+  opacity:0; transition:opacity 0.65s ease;
+}
+#app.on { opacity:1; }
+
+/* ══════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════ */
+header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 18px 6px;
+  flex-shrink:0;
+}
+.hdr-logo { display:flex; align-items:center; gap:9px; }
+.hdr-logo-img {
+  width:28px; height:28px; border-radius:7px; overflow:hidden; flex-shrink:0;
+  box-shadow:0 0 0 1px rgba(200,165,94,0.2);
+}
+.hdr-logo-img img { width:100%; height:100%; object-fit:cover; display:block; }
+.hdr-brand { font-family:var(--font-d); font-size:1.15rem; font-weight:400; letter-spacing:0.1em; color:var(--cream); }
+.hdr-acts { display:flex; gap:6px; }
+.icon-btn {
+  width:34px; height:34px; border-radius:9px;
+  background:var(--card); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:all 0.18s ease; color:var(--txt-60);
+}
+.icon-btn:active { transform:scale(0.9); background:var(--card-hov); }
+.icon-btn svg { width:15px; height:15px; }
+
+/* ══════════════════════════════════════════
+   SCROLL ZONE
+══════════════════════════════════════════ */
+#scr {
+  flex:1; overflow-y:auto; overflow-x:hidden;
+  padding:0 14px 16px; scrollbar-width:none;
+}
+#scr::-webkit-scrollbar { display:none; }
+
+/* ══════════════════════════════════════════
+   MIC START PILL
+══════════════════════════════════════════ */
+.mic-zone {
+  display:flex; flex-direction:column; align-items:center;
+  padding:10px 0 6px; gap:8px;
+}
+.mic-btn {
+  width:62px; height:62px; border-radius:50%;
+  background:var(--bg-4); border:1.5px solid var(--border-mid);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; position:relative;
+  transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.mic-btn::after {
+  content:''; position:absolute; inset:-7px; border-radius:50%;
+  border:1px solid var(--gold-40); opacity:0;
+  animation:micRing 2.2s ease-in-out infinite;
+}
+.mic-btn.on { background:var(--gold); border-color:var(--gold); box-shadow:0 0 0 1px rgba(200,165,94,0.2), 0 8px 32px rgba(200,165,94,0.3); }
+.mic-btn.on::after { opacity:1; }
+.mic-btn svg { width:22px; height:22px; color:var(--cream); position:relative; z-index:1; }
+@keyframes micRing {
+  0%,100%{transform:scale(1); opacity:0.5;}
+  50%{transform:scale(1.14); opacity:0.15;}
+}
+.mic-lbl {
+  font-size:0.58rem; letter-spacing:0.22em; text-transform:uppercase;
+  color:var(--txt-35); transition:color 0.3s;
+}
+.mic-lbl.on { color:var(--gold); }
+
+/* ══════════════════════════════════════════
+   TUNER CIRCLE
+══════════════════════════════════════════ */
+.dial-wrap {
+  display:flex; justify-content:center;
+  padding:8px 0 6px;
+}
+.dial {
+  position:relative;
+  width:min(310px, calc(100vw - 36px));
+  aspect-ratio:1;
+}
+.dial-svg { width:100%; height:100%; overflow:visible; }
+
+/* String name overlay */
+.dial-center {
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center; pointer-events:none;
+  transition:all 0.45s cubic-bezier(0.16,1,0.3,1);
+}
+.dial-letter {
+  font-family:var(--font-d); font-size:clamp(3.2rem,11vw,4.6rem);
+  font-weight:300; line-height:1; color:var(--cream);
+  transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.dial-hz {
+  font-family:var(--font-m); font-size:0.66rem; color:var(--gold);
+  letter-spacing:0.1em; margin-top:2px;
+}
+.dial-note {
+  font-family:var(--font-m); font-size:0.56rem;
+  color:var(--txt-18); letter-spacing:0.08em;
+}
+
+/* Cents overlay */
+.dial-cents {
+  position:absolute; top:20%; left:50%;
+  transform:translateX(-50%);
+  font-family:var(--font-m); font-size:0.62rem; letter-spacing:0.12em;
+  color:var(--txt-35); white-space:nowrap; pointer-events:none;
+  transition:color 0.3s;
+}
+
+/* Status */
+.dial-status {
+  position:absolute; bottom:19%; left:50%;
+  transform:translateX(-50%);
+  font-size:0.62rem; font-weight:600; letter-spacing:0.22em;
+  text-transform:uppercase; white-space:nowrap;
+  pointer-events:none; transition:all 0.25s ease;
+}
+
+/* Tuned badge */
+.dial-tuned {
+  position:absolute; bottom:12%; left:50%;
+  transform:translateX(-50%) scale(0);
+  background:var(--green); border-radius:var(--r-pill);
+  padding:4px 14px; font-size:0.58rem; font-weight:700;
+  letter-spacing:0.2em; text-transform:uppercase; color:#fff;
+  transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events:none;
+}
+.dial-tuned.show { transform:translateX(-50%) scale(1); }
+
+/* Ripple */
+.dial-ripple {
+  position:absolute; inset:-16px; border-radius:50%;
+  border:2px solid var(--green); opacity:0; pointer-events:none;
+}
+.dial-ripple.go { animation:ripple 0.9s ease-out forwards; }
+@keyframes ripple {
+  0%{transform:scale(0.82); opacity:0.85;}
+  100%{transform:scale(1.35); opacity:0;}
+}
+
+/* ══════════════════════════════════════════
+   INFO ROW
+══════════════════════════════════════════ */
+.info-row {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:7px; margin:4px 0 10px;
+}
+.chip {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--r-sm); padding:10px 6px; text-align:center;
+  transition:border-color 0.3s;
+}
+.chip.green { border-color:rgba(82,176,106,0.35); }
+.chip.amber { border-color:rgba(201,124,56,0.35); }
+.chip-lbl {
+  font-size:0.52rem; letter-spacing:0.22em; text-transform:uppercase;
+  color:var(--txt-18); margin-bottom:4px;
+}
+.chip-val {
+  font-family:var(--font-m); font-size:0.88rem; font-weight:400;
+  color:var(--cream); letter-spacing:0.04em;
+}
+
+/* ══════════════════════════════════════════
+   STRING CARDS
+══════════════════════════════════════════ */
+.str-sect { margin:4px 0 8px; }
+.sect-lbl {
+  font-size:0.55rem; letter-spacing:0.28em; text-transform:uppercase;
+  color:var(--txt-18); margin-bottom:9px; padding-left:2px;
+}
+.str-cards {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:7px;
+}
+@media(min-width:480px){ .str-cards{grid-template-columns:repeat(6,1fr);} }
+
+.sc {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--r-md); padding:11px 6px;
+  text-align:center; cursor:pointer; position:relative; overflow:hidden;
+  transition:all 0.22s ease;
+}
+.sc::before {
+  content:''; position:absolute; inset:0;
+  background:var(--gold-08); opacity:0;
+  transition:opacity 0.25s;
+}
+.sc.act { border-color:rgba(200,165,94,0.5); box-shadow:0 0 18px var(--gold-15),inset 0 0 18px var(--gold-08); }
+.sc.act::before { opacity:1; }
+.sc.ok { border-color:rgba(82,176,106,0.5); box-shadow:0 0 14px var(--green-15); }
+.sc.ok::before { background:rgba(82,176,106,0.07); opacity:1; }
+.sc-ltr {
+  font-family:var(--font-d); font-size:1.7rem; font-weight:300; line-height:1;
+  color:var(--cream); position:relative; z-index:1; transition:color 0.25s;
+}
+.sc.act .sc-ltr { color:var(--gold); }
+.sc.ok .sc-ltr  { color:var(--green); }
+.sc-note {
+  font-family:var(--font-m); font-size:0.52rem; color:var(--txt-18);
+  letter-spacing:0.08em; margin-top:2px; position:relative; z-index:1;
+}
+.sc-chk {
+  position:absolute; top:5px; right:5px; width:14px; height:14px; border-radius:50%;
+  background:var(--green); display:flex; align-items:center; justify-content:center;
+  opacity:0; transform:scale(0); z-index:2;
+  transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.sc-chk svg { width:7px; height:7px; }
+.sc.ok .sc-chk { opacity:1; transform:scale(1); }
+
+/* Tune animation */
+@keyframes scPop {
+  0%{transform:scale(1);}30%{transform:scale(1.07);}65%{transform:scale(0.97);}100%{transform:scale(1);}
+}
+.sc.popped { animation:scPop 0.55s ease; }
+
+/* ══════════════════════════════════════════
+   WAVEFORM
+══════════════════════════════════════════ */
+.wave-sect { margin:8px 0; }
+#wvCvs {
+  width:100%; height:44px; border-radius:var(--r-sm);
+  background:var(--card); border:1px solid var(--border); display:block;
+}
+
+/* ══════════════════════════════════════════
+   STATS
+══════════════════════════════════════════ */
+.stats-row {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:7px; margin:8px 0;
+}
+.stat {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--r-md); padding:12px 6px; text-align:center;
+}
+.stat-v { font-family:var(--font-m); font-size:1.1rem; color:var(--cream); line-height:1; }
+.stat-l { font-size:0.5rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--txt-18); margin-top:4px; }
+
+/* ══════════════════════════════════════════
+   PRACTICE
+══════════════════════════════════════════ */
+.prac-sect {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:15px; margin:8px 0;
+}
+.prac-hdr { display:flex; align-items:baseline; gap:10px; margin-bottom:12px; }
+.prac-ttl { font-family:var(--font-d); font-size:1.05rem; font-weight:400; color:var(--cream); }
+.prac-sub { font-size:0.58rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--txt-18); }
+.prac-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.pb {
+  background:rgba(255,255,255,0.03); border:1px solid var(--border);
+  border-radius:var(--r-sm); padding:10px 11px;
+  cursor:pointer; text-align:left;
+  transition:all 0.18s ease;
+}
+.pb:active { transform:scale(0.97); background:var(--card-hov); }
+.pb.on { border-color:rgba(200,165,94,0.4); background:var(--gold-08); }
+.pb-ico { font-size:1rem; margin-bottom:3px; }
+.pb-txt { font-size:0.68rem; color:var(--cream); font-weight:500; display:block; }
+.pb-sub { font-size:0.56rem; color:var(--txt-60); display:block; margin-top:1px; }
+
+/* ══════════════════════════════════════════
+   SETTINGS MODAL
+══════════════════════════════════════════ */
+#settModal {
+  position:fixed; inset:0; z-index:500;
+  background:rgba(0,0,0,0.65); backdrop-filter:blur(14px) saturate(0.8);
+  display:flex; flex-direction:column; justify-content:flex-end;
+  opacity:0; pointer-events:none;
+  transition:opacity 0.3s ease;
+}
+#settModal.open { opacity:1; pointer-events:all; }
+.modal-sh {
+  background:#141414; border-radius:22px 22px 0 0;
+  border-top:1px solid var(--border);
+  padding:0 20px calc(20px + var(--safe-b));
+  transform:translateY(100%);
+  transition:transform 0.42s cubic-bezier(0.16,1,0.3,1);
+  max-height:85vh; overflow-y:auto;
+}
+#settModal.open .modal-sh { transform:translateY(0); }
+.modal-pip {
+  width:34px; height:4px; border-radius:2px;
+  background:var(--border-mid); margin:12px auto 18px;
+}
+.modal-ttl { font-family:var(--font-d); font-size:1.35rem; color:var(--cream); margin-bottom:18px; }
+.modal-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:13px 0; border-bottom:1px solid var(--border);
+}
+.modal-row:last-child { border-bottom:none; }
+.modal-ri-t { font-size:0.8rem; color:var(--cream); font-weight:500; }
+.modal-ri-s { font-size:0.62rem; color:var(--txt-35); margin-top:2px; }
+.cal-inp {
+  background:var(--bg-4); border:1px solid var(--border);
+  border-radius:var(--r-xs); padding:6px 10px;
+  color:var(--cream); font-family:var(--font-m); font-size:0.78rem;
+  width:70px; text-align:center; transition:border-color 0.2s;
+}
+.cal-inp:focus { outline:none; border-color:var(--gold); }
+
+/* Toggle */
+.tog { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.tog-tr {
+  width:36px; height:20px; border-radius:10px;
+  background:var(--bg-4); border:1px solid var(--border);
+  position:relative; transition:background 0.25s,border-color 0.25s; flex-shrink:0;
+}
+.tog-tr.on { background:var(--gold); border-color:var(--gold); }
+.tog-th {
+  position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%;
+  background:var(--cream); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 1px 4px rgba(0,0,0,0.3);
+}
+.tog-tr.on .tog-th { transform:translateX(16px); }
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:6px 18px; flex-shrink:0;
+}
+.ft { font-size:0.53rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--txt-18); }
+.ft-dot { width:4px; height:4px; border-radius:50%; background:var(--green); opacity:0.5; transition:background 0.3s; }
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media(min-width:768px){
+  #scr,header,footer { max-width:480px; margin-left:auto; margin-right:auto; width:100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient -->
+<div id="amb">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<div id="grain"></div>
+
+<!-- ══ SPLASH ══════════════════════════════ -->
+<div id="splash">
+  <div class="sp-logo">
+    <img src="assets/l.jpg" alt="TuneForge" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+    <div class="sp-logo-fallback" style="display:none">🎸</div>
+  </div>
+  <div class="sp-title">TuneForge</div>
+  <div class="sp-tag">Professional Guitar Tuner</div>
+  <div class="sp-dots">
+    <div class="sp-dot"></div>
+    <div class="sp-dot"></div>
+    <div class="sp-dot"></div>
+  </div>
+</div>
+
+<!-- ══ MIC PERMISSION SCREEN ══════════════ -->
+<div id="permScreen">
+  <div class="perm-bg">
+    <div class="perm-ring perm-ring-1"></div>
+    <div class="perm-ring perm-ring-2"></div>
+    <div class="perm-ring perm-ring-3"></div>
+    <div class="perm-ring perm-ring-4"></div>
+  </div>
+
+  <div class="perm-content" id="permNormal">
+    <!-- Mic orb -->
+    <div class="perm-mic-orb">
+      <div class="perm-mic-orb-ring"></div>
+      <div class="perm-mic-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 19v3M8 22h8"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Animated wave bars -->
+    <div class="perm-wave">
+      <div class="perm-wave-bar"></div><div class="perm-wave-bar"></div>
+      <div class="perm-wave-bar"></div><div class="perm-wave-bar"></div>
+      <div class="perm-wave-bar"></div><div class="perm-wave-bar"></div>
+      <div class="perm-wave-bar"></div><div class="perm-wave-bar"></div>
+      <div class="perm-wave-bar"></div>
+    </div>
+
+    <h1 class="perm-headline">Hear your<br/><em>guitar clearly</em></h1>
+    <p class="perm-body">TuneForge listens through your microphone to detect pitch in real time — no cables needed.</p>
+
+    <!-- Steps -->
+    <div class="perm-steps">
+      <div class="perm-step">
+        <div class="perm-step-num">1</div>
+        <div class="perm-step-text">
+          <strong>Tap "Allow Microphone"</strong>
+          Your browser will ask for permission — select Allow.
+        </div>
+      </div>
+      <div class="perm-step">
+        <div class="perm-step-num">2</div>
+        <div class="perm-step-text">
+          <strong>Hold your phone near the guitar</strong>
+          About 20–30 cm away works best in a quiet room.
+        </div>
+      </div>
+      <div class="perm-step">
+        <div class="perm-step-num">3</div>
+        <div class="perm-step-text">
+          <strong>Pluck a string and tune</strong>
+          The needle shows sharp or flat — adjust until it centers green.
+        </div>
+      </div>
+    </div>
+
+    <!-- Error block (shown if denied) -->
+    <div class="perm-error" id="permError">
+      <div class="perm-error-title">⚠ Microphone access was blocked</div>
+      <div class="perm-error-body">
+        To fix this, re-enable microphone permission:
+        <ul class="perm-error-steps">
+          <li><strong>Chrome/Android:</strong> Tap the lock icon in the address bar → Permissions → Mic → Allow</li>
+          <li><strong>Safari/iOS:</strong> Settings → Safari → Microphone → Allow for this site</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <button class="perm-cta" id="permCta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 19v3M8 22h8"/>
+      </svg>
+      Allow Microphone
+      <div class="perm-cta-shine"></div>
+    </button>
+    <div class="perm-skip" id="permSkip">Not now — use manual mode</div>
+  </div>
+
+  <!-- DENIED STATE (shown if permanently blocked) -->
+  <div class="perm-content" id="permDenied" style="display:none">
+    <div class="perm-denied-wrap show">
+      <div class="perm-denied-icon">🔒</div>
+      <div class="perm-denied-title">Microphone Blocked</div>
+      <div class="perm-denied-body">Your browser has blocked microphone access for this page. Follow these steps to enable it:</div>
+
+      <div class="perm-denied-steps">
+        <div class="perm-denied-steps-title">How to re-enable</div>
+        <div class="perm-denied-step"><span>📱</span><span><strong style="color:var(--cream)">Android Chrome:</strong> Tap the lock 🔒 in the address bar → Site settings → Microphone → Allow</span></div>
+        <div class="perm-denied-step"><span>🍎</span><span><strong style="color:var(--cream)">iPhone Safari:</strong> Settings → Safari → Camera & Microphone Access → Allow</span></div>
+        <div class="perm-denied-step"><span>💻</span><span><strong style="color:var(--cream)">Desktop Chrome:</strong> Click lock icon in URL bar → Microphone → Allow → Reload page</span></div>
+        <div class="perm-denied-step"><span>🦊</span><span><strong style="color:var(--cream)">Firefox:</strong> Click lock icon → Connection secure → More information → Permissions → Microphone</span></div>
+      </div>
+
+      <button class="perm-denied-reload" onclick="location.reload()">↺ Reload &amp; Try Again</button>
+      <div class="perm-skip" id="permDeniedSkip">Continue without microphone</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ═══════════════════════════════ -->
+<div id="app">
+  <header>
+    <div class="hdr-logo">
+      <div class="hdr-logo-img">
+        <img src="assets/l.jpg" alt="" onerror="this.remove()"/>
+      </div>
+      <div class="hdr-brand">TuneForge</div>
+    </div>
+    <div class="hdr-acts">
+      <button class="icon-btn" id="settBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="scr">
+
+    <!-- Mic zone -->
+    <div class="mic-zone">
+      <button class="mic-btn" id="micBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 19v3M8 22h8"/>
+        </svg>
+      </button>
+      <div class="mic-lbl" id="micLbl">Tap to start</div>
+    </div>
+
+    <!-- Tuner dial -->
+    <div class="dial-wrap">
+      <div class="dial" id="dialWrap">
+        <svg class="dial-svg" viewBox="0 0 310 310">
+          <defs>
+            <radialGradient id="dg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#1a1a1a"/>
+              <stop offset="100%" stop-color="#0c0c0c"/>
+            </radialGradient>
+            <filter id="glow1">
+              <feGaussianBlur stdDeviation="3.5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glow2">
+              <feGaussianBlur stdDeviation="7" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Outer halo -->
+          <circle cx="155" cy="155" r="150" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+          <!-- Main dial -->
+          <circle cx="155" cy="155" r="135" fill="url(#dg)"/>
+          <circle cx="155" cy="155" r="135" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+          <!-- Arc track -->
+          <path id="arcTrack" d="M 51 226 A 135 135 0 1 1 259 226"
+            fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2" stroke-linecap="round"/>
+          <!-- Arc fill (colored) -->
+          <path id="arcFill" d="M 51 226 A 135 135 0 1 1 259 226"
+            fill="none" stroke="rgba(200,165,94,0.12)" stroke-width="3" stroke-linecap="round"
+            stroke-dasharray="0 1000"/>
+
+          <!-- Tick marks -->
+          <g id="ticks"></g>
+
+          <!-- Tune glow ring -->
+          <circle id="tuneRing" cx="155" cy="155" r="88" fill="none"
+            stroke="rgba(82,176,106,0)" stroke-width="0" filter="url(#glow2)"/>
+
+          <!-- Needle shadow -->
+          <circle cx="155" cy="265" r="11" fill="rgba(0,0,0,0.5)"/>
+
+          <!-- Needle -->
+          <g id="ndl" style="transform-origin:155px 265px">
+            <line x1="155" y1="265" x2="155" y2="80"
+              stroke="rgba(242,234,217,0.88)" stroke-width="1.8" stroke-linecap="round"
+              filter="url(#glow1)"/>
+            <line x1="155" y1="175" x2="155" y2="80"
+              stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+            <circle cx="155" cy="80" r="3.5" fill="var(--cream)" filter="url(#glow1)"/>
+          </g>
+
+          <!-- Pivot -->
+          <circle cx="155" cy="265" r="7" fill="var(--bg-4)" stroke="var(--border-mid)" stroke-width="1.5"/>
+          <circle cx="155" cy="265" r="2.5" fill="var(--gold)"/>
+
+          <!-- Center mark (zero) -->
+          <line x1="155" y1="130" x2="155" y2="144"
+            stroke="rgba(82,176,106,0.6)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+
+        <div class="dial-cents" id="dialCents">— ¢</div>
+        <div class="dial-center" id="dialCenter">
+          <div class="dial-letter" id="dialLetter">E</div>
+          <div class="dial-hz" id="dialHz">82.41 Hz</div>
+          <div class="dial-note" id="dialNote">E2</div>
+        </div>
+        <div class="dial-status" id="dialStatus" style="color:var(--txt-18)">waiting…</div>
+        <div class="dial-tuned" id="dialTuned">✓ In Tune</div>
+        <div class="dial-ripple" id="dialRipple"></div>
+      </div>
+    </div>
+
+    <!-- Info row -->
+    <div class="info-row">
+      <div class="chip" id="chipFreq"><div class="chip-lbl">Freq</div><div class="chip-val" id="vFreq">—</div></div>
+      <div class="chip" id="chipCents"><div class="chip-lbl">Cents</div><div class="chip-val" id="vCents">—</div></div>
+      <div class="chip" id="chipSig"><div class="chip-lbl">Signal</div><div class="chip-val" id="vSig">—</div></div>
+    </div>
+
+    <!-- String cards -->
+    <div class="str-sect">
+      <div class="sect-lbl">Standard Tuning · E A D G B e</div>
+      <div class="str-cards" id="strCards"></div>
+    </div>
+
+    <!-- Waveform -->
+    <div class="wave-sect">
+      <canvas id="wvCvs" height="44"></canvas>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat"><div class="stat-v" id="sAcc">—</div><div class="stat-l">Accuracy</div></div>
+      <div class="stat"><div class="stat-v" id="sTime">0:00</div><div class="stat-l">Session</div></div>
+      <div class="stat"><div class="stat-v" id="sStr">0/6</div><div class="stat-l">Tuned</div></div>
+    </div>
+
+    <!-- Practice -->
+    <div class="prac-sect">
+      <div class="prac-hdr">
+        <div class="prac-ttl">Practice</div>
+        <div class="prac-sub">Tools &amp; Reference</div>
+      </div>
+      <div class="prac-grid">
+        <button class="pb" id="pbRef">
+          <div class="pb-ico">🎵</div>
+          <span class="pb-txt">Reference Tone</span>
+          <span class="pb-sub">Play current string</span>
+        </button>
+        <button class="pb" id="pbGuide">
+          <div class="pb-ico">🎯</div>
+          <span class="pb-txt">Guided Session</span>
+          <span class="pb-sub">Tune all 6 strings</span>
+        </button>
+        <button class="pb" id="pbReset">
+          <div class="pb-ico">↺</div>
+          <span class="pb-txt">Reset Progress</span>
+          <span class="pb-sub">Clear tuned state</span>
+        </button>
+        <button class="pb" id="pbPrec">
+          <div class="pb-ico">🔬</div>
+          <span class="pb-txt">Precision Mode</span>
+          <span class="pb-sub">±2¢ tolerance</span>
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /scr -->
+
+  <footer>
+    <div class="ft">TuneForge v1.0</div>
+    <div class="ft-dot" id="ftDot"></div>
+    <div class="ft" id="ftSt">ready</div>
+  </footer>
+</div>
+
+<!-- Settings Modal -->
+<div id="settModal">
+  <div class="modal-sh">
+    <div class="modal-pip"></div>
+    <div class="modal-ttl">Settings</div>
+
+    <div class="modal-row">
+      <div><div class="modal-ri-t">Calibration (A4)</div><div class="modal-ri-s">Standard: 440 Hz</div></div>
+      <input class="cal-inp" id="calInp" type="number" value="440" min="415" max="465"/>
+    </div>
+    <div class="modal-row">
+      <div><div class="modal-ri-t">Left-Handed Mode</div><div class="modal-ri-s">Reverse string order</div></div>
+      <div class="tog" id="togLH"><div class="tog-tr" id="trLH"><div class="tog-th"></div></div></div>
+    </div>
+    <div class="modal-row">
+      <div><div class="modal-ri-t">Haptic Feedback</div><div class="modal-ri-s">Vibrate when tuned</div></div>
+      <div class="tog" id="togHap"><div class="tog-tr on" id="trHap"><div class="tog-th"></div></div></div>
+    </div>
+    <div class="modal-row">
+      <div><div class="modal-ri-t">Auto Advance</div><div class="modal-ri-s">Move to next string automatically</div></div>
+      <div class="tog" id="togAA"><div class="tog-tr on" id="trAA"><div class="tog-th"></div></div></div>
+    </div>
+    <div class="modal-row">
+      <div><div class="modal-ri-t">Noise Filter</div><div class="modal-ri-s">Suppress background noise</div></div>
+      <div class="tog" id="togNF"><div class="tog-tr on" id="trNF"><div class="tog-th"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   TUNEFORGE — Application Core
+   ════════════════════════════════════════════ */
+
+// ── String definitions (standard tuning) ──
+const STRINGS = [
+  { n:'E', note:'E2', f:82.41  },
+  { n:'A', note:'A2', f:110.00 },
+  { n:'D', note:'D3', f:146.83 },
+  { n:'G', note:'G3', f:196.00 },
+  { n:'B', note:'B3', f:246.94 },
+  { n:'e', note:'E4', f:329.63 },
+];
+
+// ── App state ──
+const S = {
+  mic: false, cur: 0,
+  tuned: Array(6).fill(false),
+  freq: 0, cents: 0,
+  angle: 0, targetAngle: 0,
+  cal: 440, lh: false, hap: true, aa: true, nf: true, prec: false,
+  guideMode: false, refPlaying: false,
+  holdOk: 0, noiseFloor: 0.008,
+  accSum: 0, accN: 0,
+  start: null,
+};
+
+// ── Audio ──
+let ac, analyser, micSrc, rafId, td, fd;
+
+// ── DOM ──
+const $ = id => document.getElementById(id);
+const splash = $('splash'), permScreen = $('permScreen');
+const permNormal = $('permNormal'), permDenied = $('permDenied');
+const permCta = $('permCta'), permSkip = $('permSkip');
+const permError = $('permError'), permDeniedSkip = $('permDeniedSkip');
+const appEl = $('app');
+const micBtn = $('micBtn'), micLbl = $('micLbl');
+const dialLetter = $('dialLetter'), dialHz = $('dialHz'), dialNote = $('dialNote');
+const dialCents = $('dialCents'), dialStatus = $('dialStatus');
+const dialTuned = $('dialTuned'), dialRipple = $('dialRipple');
+const ndl = $('ndl'), tuneRing = $('tuneRing'), arcFill = $('arcFill');
+const vFreq = $('vFreq'), vCents = $('vCents'), vSig = $('vSig');
+const chipFreq = $('chipFreq'), chipCents = $('chipCents'), chipSig = $('chipSig');
+const strCards = $('strCards');
+const wvCvs = $('wvCvs'); const wvCtx = wvCvs.getContext('2d');
+const sAcc = $('sAcc'), sTime = $('sTime'), sStr = $('sStr');
+const ftDot = $('ftDot'), ftSt = $('ftSt');
+const settModal = $('settModal'), settBtn = $('settBtn');
+const calInp = $('calInp');
+const amb = $('amb');
+
+/* ────────────────────────────────────────────
+   BUILD TICK MARKS
+──────────────────────────────────────────── */
+(function(){
+  const g = $('ticks'), cx=155, cy=265, R=135;
+  for(let c=-50; c<=50; c+=5){
+    const frac=(c+50)/100;
+    const angle=-200+frac*200;
+    const rad=(angle-90)*Math.PI/180;
+    const x1=cx+R*Math.cos(rad), y1=cy+R*Math.sin(rad);
+    const len = c===0?16: c%25===0?12: c%10===0?8:5;
+    const R2=R-len;
+    const x2=cx+R2*Math.cos(rad), y2=cy+R2*Math.sin(rad);
+    const ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1',x1.toFixed(1)); ln.setAttribute('y1',y1.toFixed(1));
+    ln.setAttribute('x2',x2.toFixed(1)); ln.setAttribute('y2',y2.toFixed(1));
+    ln.setAttribute('stroke', c===0?'rgba(82,176,106,0.7)': c%10===0?'rgba(255,255,255,0.2)':'rgba(255,255,255,0.1)');
+    ln.setAttribute('stroke-width', c===0?'2': c%10===0?'1.5':'1');
+    ln.setAttribute('stroke-linecap','round');
+    g.appendChild(ln);
+  }
+  // ♭ / ♯ labels
+  [[-50,'♭'],[50,'♯']].forEach(([c,t])=>{
+    const frac=(c+50)/100, angle=-200+frac*200;
+    const rad=(angle-90)*Math.PI/180;
+    const tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+    tx.setAttribute('x',(cx+(R-26)*Math.cos(rad)).toFixed(1));
+    tx.setAttribute('y',(cy+(R-26)*Math.sin(rad)+4).toFixed(1));
+    tx.setAttribute('text-anchor','middle');
+    tx.setAttribute('fill','rgba(242,234,217,0.25)');
+    tx.setAttribute('font-size','11');
+    tx.setAttribute('font-family','Georgia');
+    tx.textContent=t;
+    g.appendChild(tx);
+  });
+})();
+
+/* ────────────────────────────────────────────
+   STRING CARDS
+──────────────────────────────────────────── */
+function buildCards(){
+  strCards.innerHTML='';
+  (S.lh?[...STRINGS].reverse():STRINGS).forEach((str,i)=>{
+    const idx=S.lh?5-i:i;
+    const card=document.createElement('div');
+    card.className='sc'+(idx===S.cur?' act':'')+(S.tuned[idx]?' ok':'');
+    card.id='sc'+idx;
+    card.innerHTML=`
+      <div class="sc-ltr">${str.n}</div>
+      <div class="sc-note">${str.note}</div>
+      <div class="sc-chk">
+        <svg viewBox="0 0 10 10" fill="none" stroke="white" stroke-width="1.8">
+          <polyline points="1.5,5 4,7.5 8.5,2"/>
+        </svg>
+      </div>`;
+    card.addEventListener('click',()=>selectStr(idx));
+    strCards.appendChild(card);
+  });
+}
+
+function refreshCards(){
+  STRINGS.forEach((_,i)=>{
+    const c=$('sc'+i); if(!c)return;
+    c.className='sc'+(i===S.cur?' act':'')+(S.tuned[i]?' ok':'');
+  });
+}
+
+function selectStr(idx){
+  S.cur=idx; S.holdOk=0;
+  refreshCards(); updateDial(); hideTuned();
+}
+
+function updateDial(){
+  const str=STRINGS[S.cur];
+  dialLetter.textContent=str.n;
+  dialHz.textContent=str.f.toFixed(2)+' Hz';
+  dialNote.textContent=str.note;
+}
+
+/* ────────────────────────────────────────────
+   PERMISSION FLOW
+──────────────────────────────────────────── */
+// Check existing permission state on load
+async function checkPermState(){
+  if(!navigator.permissions) return;
+  try{
+    const res = await navigator.permissions.query({name:'microphone'});
+    if(res.state==='granted'){
+      // Already granted — go straight to app
+      grantedFlow();
+      return;
+    }
+    if(res.state==='denied'){
+      showDeniedState();
+      return;
+    }
+    // prompt — show normal perm screen
+  }catch(e){}
+}
+
+function grantedFlow(){
+  // Permission already granted — skip perm screen entirely
+  hideSplashToApp();
+}
+
+function showDeniedState(){
+  permNormal.style.display='none';
+  permDenied.style.display='flex';
+}
+
+function hideSplashToApp(){
+  splash.classList.add('away');
+  permScreen.classList.remove('show');
+  appEl.classList.add('on');
+  buildCards(); updateDial();
+  initWaveCanvas(); startTimer();
+  setFooter('ready','var(--gold)');
+}
+
+permCta.addEventListener('click', async ()=>{
+  permCta.textContent='Requesting…';
+  permCta.style.opacity='0.8';
+  permError.classList.remove('show');
+  try{
+    await requestMic();
+    hideSplashToApp();
+    // Auto-start listening
+    setTimeout(startMic, 400);
+  }catch(e){
+    permCta.innerHTML=`
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 19v3M8 22h8"/>
+      </svg>
+      Allow Microphone
+      <div class="perm-cta-shine"></div>`;
+    permCta.style.opacity='1';
+    if(e.name==='NotAllowedError' || e.name==='PermissionDeniedError'){
+      showDeniedState();
+    } else {
+      permError.classList.add('show');
+    }
+  }
+});
+
+permSkip.addEventListener('click', hideSplashToApp);
+if($('permDeniedSkip')) $('permDeniedSkip').addEventListener('click', hideSplashToApp);
+
+/* ────────────────────────────────────────────
+   MIC REQUEST & AUDIO INIT
+──────────────────────────────────────────── */
+async function requestMic(){
+  // Just request to check permission; audio context opened in startMic
+  const tmp = await navigator.mediaDevices.getUserMedia({audio:true});
+  tmp.getTracks().forEach(t=>t.stop());
+}
+
+async function startMic(){
+  if(S.mic) return;
+  try{
+    ac = new (window.AudioContext||window.webkitAudioContext)({sampleRate:44100,latencyHint:'interactive'});
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio:{
+        echoCancellation:false,
+        noiseSuppression:S.nf,
+        autoGainControl:false,
+        channelCount:1,
+      }
+    });
+    micSrc = ac.createMediaStreamSource(stream);
+    analyser = ac.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = 0.82;
+    micSrc.connect(analyser);
+    td = new Float32Array(analyser.fftSize);
+    fd = new Uint8Array(analyser.frequencyBinCount);
+    S.mic=true;
+    micBtn.classList.add('on'); micLbl.classList.add('on'); micLbl.textContent='Listening…';
+    setFooter('live','var(--green)');
+    loop();
+  }catch(e){
+    // If we get here in app mode, show permission screen
+    permScreen.classList.add('show');
+    appEl.classList.remove('on');
+  }
+}
+
+function stopMic(){
+  if(micSrc){ try{micSrc.mediaStream.getTracks().forEach(t=>t.stop());}catch(e){} micSrc=null; }
+  if(ac){ ac.close(); ac=null; }
+  if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+  analyser=null; S.mic=false;
+  micBtn.classList.remove('on'); micLbl.classList.remove('on'); micLbl.textContent='Tap to start';
+  setFooter('paused','var(--amber)');
+}
+
+micBtn.addEventListener('click',()=>{ S.mic?stopMic():startMic(); });
+
+/* ────────────────────────────────────────────
+   YIN PITCH DETECTION
+──────────────────────────────────────────── */
+function getPitch(buf, sr){
+  const N=buf.length, half=N>>1;
+  const yin=new Float32Array(half);
+  yin[0]=1; let run=0;
+  for(let t=1;t<half;t++){
+    let d=0;
+    for(let i=0;i<half;i++){const x=buf[i]-buf[i+t]; d+=x*x;}
+    run+=d; yin[t]=t*d/run;
+    if(t>4&&yin[t]<0.12){
+      let best=t;
+      while(best+1<half-1&&yin[best+1]<yin[best])best++;
+      const x0=best>0?best-1:best, x2=best+1<half?best+1:best;
+      if(x0===best||x2===best) return sr/best;
+      const bt=best+(yin[x0]-yin[x2])/(2*(2*yin[best]-yin[x0]-yin[x2]));
+      return sr/bt;
+    }
+  }
+  return -1;
+}
+
+function getRMS(buf){
+  let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i];
+  return Math.sqrt(s/buf.length);
+}
+
+function nearestStr(f){
+  return STRINGS.reduce((b,str,i)=>{
+    const d=Math.abs(Math.log2(f/str.f));
+    return d<b.d?{i,d}:b;
+  },{i:0,d:Infinity}).i;
+}
+
+function f2cents(a,b){ return 1200*Math.log2(a/b); }
+
+/* ────────────────────────────────────────────
+   MAIN ANALYSIS LOOP
+──────────────────────────────────────────── */
+function loop(){
+  rafId=requestAnimationFrame(loop);
+  if(!analyser)return;
+  analyser.getFloatTimeDomainData(td);
+  analyser.getByteFrequencyData(fd);
+
+  const rms=getRMS(td);
+  // Adaptive noise floor
+  S.noiseFloor=S.noiseFloor*0.997+rms*0.003;
+  const thr=S.noiseFloor*(S.nf?4.5:2);
+
+  drawWave(td, rms);
+
+  if(rms<thr){
+    vSig.textContent='—'; chipSig.className='chip';
+    if(S.holdOk>0) S.holdOk=Math.max(0,S.holdOk-2);
+    if(rms<thr*0.5){
+      dialStatus.textContent='waiting…'; dialStatus.style.color='var(--txt-18)';
+      vFreq.textContent='—'; vCents.textContent='—';
+      dialCents.textContent='— ¢';
+      updateArc(0,false);
+    }
+    return;
+  }
+
+  const f=getPitch(td, ac.sampleRate);
+  if(f<55||f>420)return;
+
+  // Smooth detected freq
+  S.freq = S.freq?S.freq*0.72+f*0.28:f;
+
+  const ni=nearestStr(S.freq);
+  const target=STRINGS[ni].f*(S.cal/440);
+  const rawC=f2cents(S.freq,target);
+  S.cents=S.cents*0.65+rawC*0.35;
+
+  // Auto string select
+  if(ni!==S.cur&&!S.tuned[ni]){
+    S.cur=ni; S.holdOk=0;
+    refreshCards(); updateDial(); hideTuned();
+  }
+
+  // Display
+  const tol=S.prec?2:5;
+  const inTune=Math.abs(S.cents)<tol;
+  const cR=Math.round(S.cents);
+
+  vFreq.textContent=S.freq.toFixed(1);
+  vCents.textContent=(cR>=0?'+':'')+cR;
+  dialCents.textContent=(cR>=0?'+':'')+cR+' ¢';
+  dialCents.style.color=inTune?'var(--green)':Math.abs(S.cents)<15?'var(--gold)':'var(--amber)';
+
+  const sigPct=Math.min(100,Math.round(rms/0.07*100));
+  vSig.textContent=sigPct+'%';
+  chipSig.className='chip'+(sigPct>50?' green':'');
+  chipCents.className='chip'+(inTune?' green': Math.abs(S.cents)>20?' amber':'');
+
+  // Status
+  if(inTune){
+    dialStatus.textContent='IN TUNE ✓';
+    dialStatus.style.color='var(--green)';
+  } else if(S.cents<-tol){
+    dialStatus.textContent='TOO LOW — tune up ↑';
+    dialStatus.style.color='var(--amber)';
+  } else {
+    dialStatus.textContent='TOO HIGH — tune down ↓';
+    dialStatus.style.color='var(--red)';
+  }
+
+  // Needle spring physics
+  S.targetAngle=Math.max(-88,Math.min(88,S.cents*1.55));
+  S.angle+=(S.targetAngle-S.angle)*0.16;
+  ndl.style.transform=`rotate(${S.angle}deg)`;
+
+  // Glow
+  if(inTune){
+    tuneRing.setAttribute('stroke','rgba(82,176,106,0.2)');
+    tuneRing.setAttribute('stroke-width','5');
+  } else {
+    tuneRing.setAttribute('stroke','rgba(82,176,106,0)');
+    tuneRing.setAttribute('stroke-width','0');
+  }
+
+  updateArc(S.cents, inTune);
+
+  // Accuracy tracking
+  S.accSum+=Math.max(0,100-Math.abs(S.cents)*1.8);
+  S.accN++;
+  if(S.accN%12===0) sAcc.textContent=Math.round(S.accSum/S.accN)+'%';
+
+  // Hold-to-tune logic
+  if(inTune){ S.holdOk++; if(S.holdOk>32&&!S.tuned[S.cur]) markTuned(S.cur); }
+  else { S.holdOk=Math.max(0,S.holdOk-4); hideTuned(); }
+}
+
+/* ────────────────────────────────────────────
+   ARC VISUALISATION
+──────────────────────────────────────────── */
+function updateArc(cents, inTune){
+  const tot=424; // arc path length ~200°
+  if(inTune){
+    arcFill.setAttribute('stroke','rgba(82,176,106,0.5)');
+    arcFill.setAttribute('stroke-dasharray',tot+' 1000');
+  } else {
+    const t=Math.min(1,Math.abs(cents)/50);
+    const col=cents<0?'rgba(201,124,56,0.45)':'rgba(191,90,72,0.45)';
+    arcFill.setAttribute('stroke',col);
+    const fill=Math.round(tot*t);
+    if(cents<0){
+      arcFill.setAttribute('stroke-dasharray',`${fill} ${tot-fill} 1000`);
+    } else {
+      arcFill.setAttribute('stroke-dasharray',`${tot-fill} ${fill} 1000`);
+    }
+  }
+}
+
+/* ────────────────────────────────────────────
+   MARK TUNED
+──────────────────────────────────────────── */
+function markTuned(idx){
+  S.tuned[idx]=true;
+  refreshCards();
+  dialTuned.classList.add('show');
+  // Ripple
+  dialRipple.classList.remove('go'); void dialRipple.offsetWidth; dialRipple.classList.add('go');
+  // Card pop
+  const c=$('sc'+idx); if(c){ c.classList.add('popped'); setTimeout(()=>c.classList.remove('popped'),600); }
+  // Haptic
+  if(S.hap&&navigator.vibrate) navigator.vibrate([35,25,70,25,35]);
+  // Ambient pulse
+  amb.classList.add('react'); setTimeout(()=>amb.classList.remove('react'),500);
+  // Stats
+  sStr.textContent=S.tuned.filter(Boolean).length+'/6';
+  // Auto advance
+  if(S.aa) setTimeout(()=>{ const n=nextUntuned(); if(n!==-1){ S.cur=n; S.holdOk=0; refreshCards(); updateDial(); hideTuned(); }}, 1800);
+}
+
+function nextUntuned(){
+  // Prefer nearest untuned string
+  let best=-1, bd=Infinity;
+  S.tuned.forEach((t,i)=>{ if(!t){ const d=Math.abs(i-S.cur); if(d<bd){bd=d;best=i;} }});
+  return best;
+}
+
+function hideTuned(){ dialTuned.classList.remove('show'); }
+
+/* ────────────────────────────────────────────
+   WAVEFORM
+──────────────────────────────────────────── */
+function initWaveCanvas(){
+  const pr=window.devicePixelRatio||1;
+  const w=wvCvs.offsetWidth||300, h=wvCvs.offsetHeight||44;
+  wvCvs.width=w*pr; wvCvs.height=h*pr;
+  wvCtx.scale(pr,pr);
+  wvCvs._w=w; wvCvs._h=h;
+}
+window.addEventListener('resize',initWaveCanvas);
+
+function drawWave(buf, rms){
+  const w=wvCvs._w||300, h=wvCvs._h||44;
+  wvCtx.clearRect(0,0,w,h);
+  const inten=Math.min(1,rms*14);
+  const col=S.tuned[S.cur]
+    ?`rgba(82,176,106,${0.35+inten*0.45})`
+    :`rgba(200,165,94,${0.25+inten*0.45})`;
+  wvCtx.beginPath();
+  wvCtx.strokeStyle=col; wvCtx.lineWidth=1.4; wvCtx.lineJoin='round';
+  const step=Math.ceil(buf.length/w);
+  for(let i=0;i<w;i++){
+    const v=buf[i*step]||0;
+    const y=(1-(v+1)/2)*h;
+    i?wvCtx.lineTo(i,y):wvCtx.moveTo(i,y);
+  }
+  wvCtx.stroke();
+}
+
+/* ────────────────────────────────────────────
+   SESSION TIMER
+──────────────────────────────────────────── */
+function startTimer(){
+  S.start=Date.now();
+  setInterval(()=>{
+    const e=Math.floor((Date.now()-S.start)/1000);
+    sTime.textContent=`${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}`;
+  },1000);
+}
+
+/* ────────────────────────────────────────────
+   FOOTER
+──────────────────────────────────────────── */
+function setFooter(txt,dotColor){
+  ftSt.textContent=txt; ftDot.style.background=dotColor;
+}
+
+/* ────────────────────────────────────────────
+   PRACTICE TOOLS
+──────────────────────────────────────────── */
+// Reference tone
+$('pbRef').addEventListener('click',function(){
+  if(S.refPlaying){ stopRef(); return; }
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(), g=ctx.createGain();
+  osc.connect(g); g.connect(ctx.destination);
+  osc.frequency.value=STRINGS[S.cur].f*(S.cal/440);
+  osc.type='triangle';
+  g.gain.setValueAtTime(0,ctx.currentTime);
+  g.gain.linearRampToValueAtTime(0.28,ctx.currentTime+0.06);
+  g.gain.linearRampToValueAtTime(0,ctx.currentTime+3.5);
+  osc.start(); osc.stop(ctx.currentTime+3.5);
+  S.refPlaying=true; this.classList.add('on');
+  this.querySelector('.pb-sub').textContent='Playing…';
+  setTimeout(()=>{ S.refPlaying=false; this.classList.remove('on'); this.querySelector('.pb-sub').textContent='Play current string'; },3600);
+});
+function stopRef(){ S.refPlaying=false; $('pbRef').classList.remove('on'); $('pbRef').querySelector('.pb-sub').textContent='Play current string'; }
+
+// Guided session
+$('pbGuide').addEventListener('click',function(){
+  S.guideMode=!S.guideMode;
+  this.classList.toggle('on',S.guideMode);
+  if(S.guideMode){
+    S.tuned.fill(false); S.cur=0; S.holdOk=0;
+    refreshCards(); updateDial(); hideTuned();
+    sStr.textContent='0/6';
+  }
+  this.querySelector('.pb-sub').textContent=S.guideMode?'Active — tune each string':'Tune all 6 strings';
+});
+
+// Reset
+$('pbReset').addEventListener('click',()=>{
+  S.tuned.fill(false); S.cur=0; S.holdOk=0;
+  S.accSum=0; S.accN=0;
+  refreshCards(); updateDial(); hideTuned();
+  sStr.textContent='0/6'; sAcc.textContent='—';
+});
+
+// Precision
+$('pbPrec').addEventListener('click',function(){
+  S.prec=!S.prec; this.classList.toggle('on',S.prec);
+  this.querySelector('.pb-sub').textContent=S.prec?'±2¢ — active':'±2¢ tolerance';
+});
+
+/* ────────────────────────────────────────────
+   SETTINGS
+──────────────────────────────────────────── */
+settBtn.addEventListener('click',()=>settModal.classList.add('open'));
+settModal.addEventListener('click',e=>{ if(e.target===settModal) settModal.classList.remove('open'); });
+
+function mkToggle(togId,trId,key,cb){
+  $(togId).addEventListener('click',()=>{
+    S[key]=!S[key];
+    $(trId).classList.toggle('on',S[key]);
+    if(cb)cb(S[key]);
+  });
+}
+mkToggle('togLH','trLH','lh',()=>buildCards());
+mkToggle('togHap','trHap','hap');
+mkToggle('togAA','trAA','aa');
+mkToggle('togNF','trNF','nf');
+
+calInp.addEventListener('change',()=>{
+  const v=parseInt(calInp.value);
+  S.cal=(v>=415&&v<=465)?v:440;
+  calInp.value=S.cal;
+});
+
+/* ────────────────────────────────────────────
+   PWA: MANIFEST
+──────────────────────────────────────────── */
+(function(){
+  const m={
+    name:'TuneForge — Guitar Tuner',short_name:'TuneForge',
+    description:'Professional real-time guitar tuner',
+    start_url:'./',display:'standalone',
+    background_color:'#080808',theme_color:'#080808',
+    orientation:'portrait',categories:['music','utilities'],
+    icons:[
+      {src:'assets/l.jpg',sizes:'192x192',type:'image/jpeg',purpose:'any maskable'},
+      {src:'assets/l.jpg',sizes:'512x512',type:'image/jpeg',purpose:'any'}
+    ]
+  };
+  const blob=new Blob([JSON.stringify(m)],{type:'application/manifest+json'});
+  const link=document.createElement('link');
+  link.rel='manifest'; link.href=URL.createObjectURL(blob);
+  document.head.appendChild(link);
+})();
+
+/* ────────────────────────────────────────────
+   PWA: SERVICE WORKER
+──────────────────────────────────────────── */
+(function(){
+  const sw=`
+const CACHE='tuneforge-v2';
+const SHELL=['./','./index.html'];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  e.respondWith(caches.match(e.request).then(c=>{
+    if(c)return c;
+    return fetch(e.request).then(r=>{
+      if(!r||r.status!==200||r.type==='opaque')return r;
+      const cl=r.clone();
+      caches.open(CACHE).then(c=>c.put(e.request,cl));
+      return r;
+    }).catch(()=>caches.match('./index.html'));
+  }));
+});`;
+  const blob=new Blob([sw],{type:'application/javascript'});
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+  }
+})();
+
+/* ────────────────────────────────────────────
+   BOOT SEQUENCE
+──────────────────────────────────────────── */
+(async function boot(){
+  // After splash animation, show perm screen or app
+  await new Promise(r=>setTimeout(r,2400));
+
+  // Check if mic already granted
+  let alreadyGranted=false;
+  if(navigator.permissions){
+    try{
+      const p=await navigator.permissions.query({name:'microphone'});
+      if(p.state==='granted') alreadyGranted=true;
+      if(p.state==='denied'){
+        // Show perm screen in denied state
+        splash.classList.add('away');
+        permScreen.classList.add('show');
+        showDeniedState();
+        return;
+      }
+    }catch(e){}
+  }
+
+  if(alreadyGranted){
+    // Permission already granted — go straight to app and auto-start
+    hideSplashToApp();
+    setTimeout(startMic,500);
+  } else {
+    // Show permission screen
+    splash.classList.add('away');
+    setTimeout(()=>permScreen.classList.add('show'),100);
+  }
+})();
+
+</script>
+</body>
+</html>
